@@ -19,8 +19,12 @@ class ResultName:
     period: str
     run: str
     metric: str
+    quantile: str = "legacy"
 
 
+FULL_PERIOD_ASSET_RESULT_RE = re.compile(
+    r"^(?P<asset>MV|LV)_under_(?P<scenario>ssp\d+)_(?P<period>\d{4}_\d{4})_(?P<quantile>p25|p50|p75)_(?P<run>[^.]+)\.tif$"
+)
 ASSET_RESULT_RE = re.compile(
     r"^(?P<asset>MV|LV)_under_(?P<scenario>ssp\d+)_(?P<period>\d+)_(?P<run>[^.]+)\.tif$"
 )
@@ -33,7 +37,7 @@ AGGREGATE_RESULT_RE = re.compile(
 
 
 def parse_result_name(name: str) -> ResultName:
-    for regex in (ASSET_EXPOSURE_RE, ASSET_RESULT_RE, AGGREGATE_RESULT_RE):
+    for regex in (FULL_PERIOD_ASSET_RESULT_RE, ASSET_EXPOSURE_RE, ASSET_RESULT_RE, AGGREGATE_RESULT_RE):
         match = regex.match(name)
         if not match:
             continue
@@ -46,6 +50,7 @@ def parse_result_name(name: str) -> ResultName:
             period=groups["period"],
             run=groups["run"],
             metric=metric,
+            quantile=groups.get("quantile") or "legacy",
         )
     raise ValueError(f"Unrecognized result filename: {name}")
 
@@ -92,6 +97,7 @@ def summarize_rpei_file(path: Path, already_positive: bool = False) -> dict[str,
         "scenario": parsed.scenario,
         "period": parsed.period,
         "asset_type": parsed.asset_type,
+        "quantile": parsed.quantile,
         "source_file": str(path),
         "rpei_valid_count": rpei_summary["valid_count"],
         "rpei_mean": rpei_summary["mean"],
@@ -115,6 +121,7 @@ def summarize_capf_file(path: Path) -> dict[str, Any]:
         "scenario": parsed.scenario,
         "period": parsed.period,
         "asset_type": parsed.asset_type,
+        "quantile": parsed.quantile,
         "capf_source_file": str(path),
         "capf_valid_count": summary["valid_count"],
         "capf_mean": summary["mean"],
@@ -126,8 +133,8 @@ def summarize_capf_file(path: Path) -> dict[str, Any]:
 
 
 def merge_rows(left_rows: list[dict[str, Any]], right_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    merged: dict[tuple[str, str, str, str], dict[str, Any]] = {}
-    key_fields = ("run", "scenario", "period", "asset_type")
+    merged: dict[tuple[str, str, str, str, str], dict[str, Any]] = {}
+    key_fields = ("run", "scenario", "period", "asset_type", "quantile")
     for row in left_rows + right_rows:
         key = tuple(str(row[field]) for field in key_fields)
         merged.setdefault(key, {field: row[field] for field in key_fields})

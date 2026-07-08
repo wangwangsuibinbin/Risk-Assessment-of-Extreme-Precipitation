@@ -1,0 +1,40 @@
+__pycache__/
+*.pyc
+.deps/
+.idea/
+.vscode/
+
+# Large generated outputs and intermediate data
+out/
+results_for_amf/
+results_for_exposure/
+results_for_gev/
+results_for_rt_change/
+revision_full_period_nonstationary/results_for_gev/
+revision_full_period_nonstationary/results_for_rpei/
+revision_full_period_nonstationary/results_for_capf/
+revision_full_period_nonstationary/results_for_slopes/
+revision_full_period_nonstationary/figures/
+revision_full_period_nonstationary/figures_manuscript/
+revision_full_period_nonstationary/*.log
+revision_nonstationary/
+revision_model_sensitivity/figures/
+revision_model_sensitivity/results_for_gev/
+revision_model_sensitivity/results_for_rpei/
+revision_model_sensitivity/results_for_capf/
+data/
+data.zip
+*.tif
+*.tif.aux.xml
+*.csv
+*.json
+
+# Keep small source/summary files tracked only when explicitly force-added.
+!revision_model_sensitivity/tables/model_sensitivity_global_summary.csv
+
+# Notebook/editor backups
+* 2023-*.ipynb
+* 2024-*.ipynb
+* 2024-*.py
+test*.ipynb
+wind_dust.ipynb

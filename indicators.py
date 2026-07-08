@@ -24,6 +24,14 @@ DESIGN_RETURN_PERIODS = {
 }
 
 
+def equivalent_return_period_quantile_for_rpei(quantile: float) -> float:
+    mapping = {0.25: 0.75, 0.5: 0.5, 0.75: 0.25}
+    try:
+        return mapping[float(quantile)]
+    except KeyError as error:
+        raise ValueError(f"Unsupported RPEI quantile: {quantile}") from error
+
+
 def normalize_asset_type(asset_type: Any) -> str | None:
     if isinstance(asset_type, str):
         asset = asset_type.upper()
